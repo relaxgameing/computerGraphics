@@ -6,13 +6,15 @@ import (
 	"github.com/charmbracelet/log"
 	"github.com/relaxgameing/computerGraphics/common"
 	"github.com/relaxgameing/computerGraphics/editor/scene"
+	"github.com/relaxgameing/computerGraphics/editor/scene/light"
 	"github.com/relaxgameing/computerGraphics/geom"
+	homocoord "github.com/relaxgameing/computerGraphics/geom/homo_coord"
 	"github.com/relaxgameing/computerGraphics/parser"
 	rsScene "github.com/relaxgameing/computerGraphics/rasterization/scene"
 	"github.com/relaxgameing/computerGraphics/rasterization/scene/shape"
 	rayScene "github.com/relaxgameing/computerGraphics/raytracing/scene"
 	"github.com/relaxgameing/computerGraphics/raytracing/scene/entity"
-	"github.com/relaxgameing/computerGraphics/raytracing/scene/light"
+	rayLight "github.com/relaxgameing/computerGraphics/raytracing/scene/light"
 )
 
 const (
@@ -27,9 +29,9 @@ type OptionRequirement struct {
 func NewRayTracingRequirements() *OptionRequirement {
 	scene := rayScene.NewScene("raytracing")
 	scene.AddLighting(
-		light.NewAmbientLight(0.2, common.ColorWhite),
-		light.NewDirectionalLight(*geom.WorldPoint{1, 4, 4}.ToVector(), 0.2, common.ColorWhite),
-		light.NewPointLight(geom.WorldPoint{2, 1, 0}, 0.6, common.ColorWhite),
+		rayLight.NewAmbientLight(0.2, common.ColorWhite),
+		rayLight.NewDirectionalLight(*geom.WorldPoint{1, 4, 4}.ToVector(), 0.2, common.ColorWhite),
+		rayLight.NewPointLight(geom.WorldPoint{2, 1, 0}, 0.6, common.ColorWhite),
 	)
 	scene.AddSceneEntities(
 		entity.NewSphere(
@@ -102,6 +104,13 @@ func NewRasterizationRequirements() *OptionRequirement {
 			*geom.NewPoint(-50, 200, 4),
 		),
 	)
+
+	scene.Lights = append(scene.Lights,
+		light.NewAmbientLight(0.2, common.ColorWhite),
+		light.NewDirectionalLight(homocoord.Vec3{1, 4, 4}, 0.4, common.ColorWhite),
+		light.NewPointLight(homocoord.Vec3{2, 1, -5}, 0.5, common.ColorWhite),
+	)
+
 	return &OptionRequirement{
 		scene: scene,
 	}

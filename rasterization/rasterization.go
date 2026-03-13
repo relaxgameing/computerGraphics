@@ -38,8 +38,8 @@ func Rasterization(e *editor.Editor) {
 
 		for i := 0; i < model.TriangleCount(); i++ {
 			triangle := model.TriangleAt(i)
-			curColor := triangle.GetColor()
-			setRendererDrawColor(e.Renderer, curColor)
+			// curColor := triangle.GetColor()
+			// setRendererDrawColor(e.Renderer, curColor)
 
 			subTriangles := make([]geom.Triangle, 0)
 			if condition == viewfrustum.PartiallyInside {
@@ -49,6 +49,7 @@ func Rasterization(e *editor.Editor) {
 			}
 
 			for _, tri := range subTriangles {
+				calLightIntensityForTri(curScene, &tri)
 				drawTriangle(curScene, e.Renderer, tri, transformationMtx, projectionMtx)
 			}
 
@@ -59,25 +60,53 @@ func Rasterization(e *editor.Editor) {
 	e.Renderer.Present()
 }
 
+func calLightIntensityForTri(curScene *scene.RasterScene, tri *geom.Triangle) {
+	normal := tri.GetTriangleNormal()
+	for _, light := range curScene.Lights {
+		for i := range 3 {
+			diffuse := light.ComputeDiffuseReflectionIntensityOfPoint(
+				tri.GetVertex(i).Vec3,
+				normal,
+			)
+			// spectural := light.ComputeSpecularReflectionIntensityOfPoint(tri.GetVertex(i).Vec3,
+			// 	normal, 1000, curScene.ViewCamera.GetPosition())
+
+			tri.SetVertexIntensity(i, diffuse)
+		}
+	}
+}
+
 func drawTriangle(curScene *scene.RasterScene, renderer *sdl.Renderer, tri geom.Triangle, transformationMtx homo.Mat4, projectionMtx homo.Mat3x4) {
 	pa, pb, pc := transformAndProjectTriangle(tri, transformationMtx, projectionMtx)
 
-	a := *geom.NewPoint(pa.X/pa.Z, pa.Y/pa.Z, pa.Z)
-	b := *geom.NewPoint(pb.X/pb.Z, pb.Y/pb.Z, pb.Z)
-	c := *geom.NewPoint(pc.X/pc.Z, pc.Y/pc.Z, pc.Z)
+	projectedTri := geom.NewTriangle(
+		*geom.NewPoint(pa.X/pa.Z, pa.Y/pa.Z, pa.Z),
+		*geom.NewPoint(pb.X/pb.Z, pb.Y/pb.Z, pb.Z),
+		*geom.NewPoint(pc.X/pc.Z, pc.Y/pc.Z, pc.Z),
+		tri.GetColor(),
+	)
 
 	//? back face culling
-	if !isFacingTowardsCamera(a, b, c) {
+	if !isFacingTowardsCamera(
+		projectedTri.GetVertex(0),
+		projectedTri.GetVertex(1),
+		projectedTri.GetVertex(2)) {
 		return
 	}
 
+	calLightIntensityForTri(curScene, projectedTri)
+	a := projectedTri.GetVertex(0)
+	b := projectedTri.GetVertex(1)
+	c := projectedTri.GetVertex(2)
+
 	points := make([]*geom.Point, 0)
-	ab := *geom.NewLine(a, b)
-	bc := *geom.NewLine(b, c)
-	ca := *geom.NewLine(c, a)
-	points = append(points, ab.Draw()...)
-	points = append(points, bc.Draw()...)
-	points = append(points, ca.Draw()...)
+	// * this is for triangle outline , therefore removing it
+	// ab := *geom.NewLine(a, b)
+	// bc := *geom.NewLine(b, c)
+	// ca := *geom.NewLine(c, a)
+	// points = append(points, ab.Draw()...)
+	// points = append(points, bc.Draw()...)
+	// points = append(points, ca.Draw()...)
 
 	//? all the points are still in world coord
 	points = append(points, tri.FillTriangle(
@@ -86,7 +115,8 @@ func drawTriangle(curScene *scene.RasterScene, renderer *sdl.Renderer, tri geom.
 
 	for _, pp := range points {
 		if curScene.DepthBufferAt(int(pp.X), int(pp.Y)) < (1 / pp.Z) {
-			setRendererDrawColor(renderer, tri.GetColor())
+			colorWithIntensity := common.ChangeColorIntensity(tri.GetColor(), pp.Intensity)
+			setRendererDrawColor(renderer, colorWithIntensity)
 			drawPoint(renderer, curScene, pp.Vec3)
 			curScene.SetDepthBufferAt(int(pp.X), int(pp.Y), 1/pp.Z)
 		}

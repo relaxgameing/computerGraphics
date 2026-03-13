@@ -4,6 +4,7 @@ import (
 	"math"
 
 	"github.com/relaxgameing/computerGraphics/editor/scene"
+	"github.com/relaxgameing/computerGraphics/editor/scene/light"
 	viewfrustum "github.com/relaxgameing/computerGraphics/editor/scene/view_frustum"
 	homocoord "github.com/relaxgameing/computerGraphics/geom/homo_coord"
 	"github.com/relaxgameing/computerGraphics/rasterization/scene/shape"
@@ -19,6 +20,7 @@ type RasterScene struct {
 	scene.SceneObjects
 	shapes      []shape.Shape
 	depthBuffer []float32
+	Lights      []light.Light
 }
 
 type sceneOptions func(s *RasterScene)

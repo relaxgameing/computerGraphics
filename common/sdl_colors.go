@@ -15,10 +15,10 @@ var (
 
 func ChangeColorIntensity(color sdl.Color, intensity float32) sdl.Color {
 	return sdl.Color{
-		R: uint8(float32(color.R) * intensity),
-		G: uint8(float32(color.G) * intensity),
-		B: uint8(float32(color.B) * intensity),
-		A: uint8(float32(color.A) * intensity),
+		R: min(255, uint8(float32(color.R)*intensity)),
+		G: min(255, uint8(float32(color.G)*intensity)),
+		B: min(255, uint8(float32(color.B)*intensity)),
+		A: min(255, uint8(float32(color.A)*intensity)),
 	}
 }
 
