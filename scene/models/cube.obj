@@ -21,8 +21,8 @@ f 5 1 4
 f 5 4 8
 
 usemtl blue
-f 6 5 7 
-f 7 5 8 
+f 6 5 7
+f 7 5 8
 
 usemtl yellow
 f 2 6 7

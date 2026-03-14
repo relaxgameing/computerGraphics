@@ -106,9 +106,9 @@ func NewRasterizationRequirements() *OptionRequirement {
 	)
 
 	scene.Lights = append(scene.Lights,
-		light.NewAmbientLight(0.2, common.ColorWhite),
-		light.NewDirectionalLight(homocoord.Vec3{1, 4, 4}, 0.4, common.ColorWhite),
-		light.NewPointLight(homocoord.Vec3{2, 1, -5}, 0.5, common.ColorWhite),
+		light.NewAmbientLight(0.1, common.ColorWhite),
+		light.NewDirectionalLight(homocoord.Vec3{1, 4, -4}, 0.2, common.ColorWhite),
+		light.NewPointLight(homocoord.Vec3{2, 1, 0}, 0.6, common.ColorWhite),
 	)
 
 	return &OptionRequirement{

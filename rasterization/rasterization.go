@@ -49,7 +49,6 @@ func Rasterization(e *editor.Editor) {
 			}
 
 			for _, tri := range subTriangles {
-				calLightIntensityForTri(curScene, &tri)
 				drawTriangle(curScene, e.Renderer, tri, transformationMtx, projectionMtx)
 			}
 
@@ -68,10 +67,10 @@ func calLightIntensityForTri(curScene *scene.RasterScene, tri *geom.Triangle) {
 				tri.GetVertex(i).Vec3,
 				normal,
 			)
-			// spectural := light.ComputeSpecularReflectionIntensityOfPoint(tri.GetVertex(i).Vec3,
-			// 	normal, 1000, curScene.ViewCamera.GetPosition())
+			specular := light.ComputeSpecularReflectionIntensityOfPoint(tri.GetVertex(i).Vec3,
+				normal, 1000, curScene.ViewCamera.GetPosition())
 
-			tri.SetVertexIntensity(i, diffuse)
+			tri.SetVertexIntensity(i, diffuse+specular)
 		}
 	}
 }
