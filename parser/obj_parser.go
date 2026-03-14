@@ -37,6 +37,8 @@ func (obj *ObjParser) ReadModel() *scene.Model {
 	name := ""
 	vertices := make([]homocoord.Vec3, 0)
 	triangles := make([]geom.Triangle, 0)
+	uv := make([]homocoord.Vec2, 0)
+	normal := make([]homocoord.Vec3, 0)
 
 	reader := bufio.NewReader(obj.reader)
 	for {
@@ -58,8 +60,12 @@ func (obj *ObjParser) ReadModel() *scene.Model {
 			name = strings.Fields(cmd)[1]
 		case strings.HasPrefix(cmd, "v "):
 			vertices = append(vertices, (obj.parseVertex(cmd)))
+		case strings.HasPrefix(cmd, "vn "):
+			normal = append(normal, (obj.parseVertex(cmd)))
+		case strings.HasPrefix(cmd, "vt "):
+			uv = append(uv, (obj.parseUV(cmd)))
 		case strings.HasPrefix(cmd, "f "):
-			tri, err := (obj.parseFace(vertices, cmd))
+			tri, err := (obj.parseFace(vertices, uv, normal, cmd))
 			if err != nil {
 				log.Error("ObjParser -> ReadModel -> parseFace", "err", err)
 			}
@@ -68,7 +74,15 @@ func (obj *ObjParser) ReadModel() *scene.Model {
 
 	}
 
-	return scene.NewModel(name, vertices, triangles)
+	return scene.NewModel(name, triangles)
+}
+
+func (obj *ObjParser) parseUV(cmd string) homocoord.Vec2 {
+	args := strings.Fields(cmd)
+	u, _ := strconv.ParseFloat(args[1], 32)
+	v, _ := strconv.ParseFloat(args[2], 32)
+
+	return homocoord.Vec2{X: float32(u), Y: float32(v)}
 }
 
 // v x y z [w]
@@ -82,25 +96,63 @@ func (obj *ObjParser) parseVertex(vertexLine string) homocoord.Vec3 {
 	}
 }
 
-// f 1 2 3 				   # Triangle (3 verts) (right now only this works)
-// f 1/1/1 2/2/2 3/3/3        # Triangle with UVs/normals
+// f 1 2 3 				   # Triangle (3 verts)
+// f 1/1/1 2/2/2 3/3/3        # Triangle with UVs/normals (right now only this works)
 // f 1//1 2//2 3//3           # Triangle with normals only
 // f 1/1 2/2 3/3 4/4          # Quad with UVs
-func (obj *ObjParser) parseFace(vertices []homocoord.Vec3, faceLine string) (geom.Triangle, error) {
+func (obj *ObjParser) parseFace(vertices []homocoord.Vec3, uv []homocoord.Vec2,
+	normal []homocoord.Vec3, faceLine string) (geom.Triangle, error) {
 	args := strings.Fields(faceLine)
 
-	x, _ := strconv.Atoi(args[1])
-	y, _ := strconv.Atoi(args[2])
-	z, _ := strconv.Atoi(args[3])
+	x := strings.Split(args[1], "/")
+	y := strings.Split(args[2], "/")
+	z := strings.Split(args[3], "/")
 
-	if len(vertices) < max(x, y, z) && min(x, y, z) < 1 {
+	xv, _ := strconv.Atoi(x[0])
+	yv, _ := strconv.Atoi(y[0])
+	zv, _ := strconv.Atoi(z[0])
+
+	xvt, _ := strconv.Atoi(x[1])
+	yvt, _ := strconv.Atoi(y[1])
+	zvt, _ := strconv.Atoi(z[1])
+
+	xn, _ := strconv.Atoi(x[2])
+	yn, _ := strconv.Atoi(y[2])
+	zn, _ := strconv.Atoi(z[2])
+
+	if len(vertices) < max(xv, yv, zv) && min(xv, yv, zv) < 1 {
 		return geom.Triangle{}, errors.New("Vertex doesn't exists")
 	}
 
+	options := make([]geom.VertexOptions, 0)
+	if 0 <= xn && xn < len(normal) {
+		options = append(options, geom.VertexWithNormal(normal[xn]))
+	}
+	if 0 <= xvt && xvt < len(uv) {
+		options = append(options, geom.VertexWithUV(uv[xvt]))
+	}
+	v1 := *geom.NewVertex(*geom.NewPoint(vertices[xv-1].X, vertices[xv-1].Y, vertices[xv-1].Z), options...)
+
+	if 0 <= yn && yn < len(normal) {
+		options = append(options, geom.VertexWithNormal(normal[yn]))
+	}
+	if 0 <= yvt && yvt < len(uv) {
+		options = append(options, geom.VertexWithUV(uv[yvt]))
+	}
+	v2 := *geom.NewVertex(*geom.NewPoint(vertices[yv-1].X, vertices[yv-1].Y, vertices[yv-1].Z), options...)
+
+	if 0 <= zn && zn < len(normal) {
+		options = append(options, geom.VertexWithNormal(normal[zn]))
+	}
+	if 0 <= zvt && zvt < len(uv) {
+		options = append(options, geom.VertexWithUV(uv[zvt]))
+	}
+	v3 := *geom.NewVertex(*geom.NewPoint(vertices[zv-1].X, vertices[zv-1].Y, vertices[zv-1].Z), options...)
+
 	return *geom.NewTriangle(
-		*geom.NewPoint(vertices[x-1].X, vertices[x-1].Y, vertices[x-1].Z),
-		*geom.NewPoint(vertices[y-1].X, vertices[y-1].Y, vertices[y-1].Z),
-		*geom.NewPoint(vertices[z-1].X, vertices[z-1].Y, vertices[z-1].Z),
+		v1,
+		v2,
+		v3,
 		obj.curColor,
 	), nil
 

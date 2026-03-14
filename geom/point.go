@@ -53,6 +53,10 @@ func PointWithIntensity(intensity float32) PointOption {
 	}
 }
 
+func (p *Point) ToVertex() Vertex {
+	return *NewVertex(*p)
+}
+
 func DistanceFromOrigin(p Point) float32 {
 	return float32(math.Sqrt(float64(p.X*p.X) + float64(p.Y*p.Y)))
 }

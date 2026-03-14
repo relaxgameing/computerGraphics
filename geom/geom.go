@@ -32,6 +32,11 @@ func Lerp[T ~int | ~float32 | ~float64](start, end T, step float32) float32 {
 	return s + (e-s)*step
 }
 
+func LerpOnVec2(start, end homocoord.Vec2, t float32) homocoord.Vec2 {
+	diff := end.Subtract(start)
+	return start.Add(diff.ScalarPrd(t))
+}
+
 func LerpOnLine(start, end homocoord.Vec3, t float32) homocoord.Vec3 {
 	diff := end.Subtract(start)
 	return start.Add(diff.ScalarPrd(t))

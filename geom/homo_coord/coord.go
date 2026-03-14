@@ -2,16 +2,8 @@ package homocoord
 
 import "math"
 
-type Vec2 struct {
-	X, Y float32
-}
-
 type Vec3 struct {
 	X, Y, Z float32
-}
-
-type Vec4 struct {
-	X, Y, Z, W float32
 }
 
 func Vec3ToHomogeneous(v Vec3) Vec4 { return Vec4{v.X, v.Y, v.Z, 1.0} }

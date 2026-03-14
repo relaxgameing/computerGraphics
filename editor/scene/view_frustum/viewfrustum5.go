@@ -49,8 +49,8 @@ func (view *ViewFrustum5) TriangleInsideFrustum(triangle geom.Triangle) []geom.T
 }
 
 func (view *ViewFrustum5) TriangleInsidePlane(plane geom.Plane, triangle geom.Triangle) ([]geom.Triangle, bool) {
-	inside := make([]geom.Point, 0)
-	outside := make([]geom.Point, 0)
+	inside := make([]geom.Vertex, 0)
+	outside := make([]geom.Vertex, 0)
 	for i := 0; i < 2; i++ {
 		vertex := triangle.GetVertex(i)
 		if plane.DistanceFromPlane(vertex.Vec3) > 0 {
@@ -68,9 +68,21 @@ func (view *ViewFrustum5) TriangleInsidePlane(plane geom.Plane, triangle geom.Tr
 		edgePoint1, _ := plane.IntersectsLine(iPoint.Vec3, outside[0].Vec3)
 		edgePoint2, _ := plane.IntersectsLine(iPoint.Vec3, outside[1].Vec3)
 
+		temp := edgePoint1.Magnitude() / (inside[0].Subtract(outside[0].Vec3).Magnitude())
+		v1 := geom.NewVertex(
+			*geom.NewPointFromVec3(edgePoint1),
+			geom.VertexWithUV(geom.LerpOnVec2(inside[0].UV(), outside[0].UV(), temp)),
+		)
+
+		temp = edgePoint2.Magnitude() / (inside[0].Subtract(outside[1].Vec3).Magnitude())
+		v2 := geom.NewVertex(
+			*geom.NewPointFromVec3(edgePoint2),
+			geom.VertexWithUV(geom.LerpOnVec2(inside[0].UV(), outside[1].UV(), temp)),
+		)
 		return []geom.Triangle{
-			*geom.NewTriangle(iPoint, *geom.NewPointFromVec3(edgePoint1), *geom.NewPointFromVec3(edgePoint2), triangle.GetColor()),
+			*geom.NewTriangle(iPoint, *v1, *v2, triangle.GetColor()),
 		}, false
+
 	case 2:
 		iPoint1 := inside[0]
 		iPoint2 := inside[1]
@@ -78,9 +90,20 @@ func (view *ViewFrustum5) TriangleInsidePlane(plane geom.Plane, triangle geom.Tr
 
 		x, _ := plane.IntersectsLine(iPoint1.Vec3, outside.Vec3)
 		y, _ := plane.IntersectsLine(iPoint2.Vec3, outside.Vec3)
+		temp := x.Magnitude() / (iPoint1.Subtract(outside.Vec3).Magnitude())
+		v1 := geom.NewVertex(
+			*geom.NewPointFromVec3(x),
+			geom.VertexWithUV(geom.LerpOnVec2(inside[0].UV(), outside.UV(), temp)),
+		)
+
+		temp = y.Magnitude() / (iPoint2.Subtract(outside.Vec3).Magnitude())
+		v2 := geom.NewVertex(
+			*geom.NewPointFromVec3(y),
+			geom.VertexWithUV(geom.LerpOnVec2(iPoint2.UV(), outside.UV(), temp)),
+		)
 		return []geom.Triangle{
-			*geom.NewTriangle(iPoint1, *geom.NewPointFromVec3(x), iPoint2, triangle.GetColor()),
-			*geom.NewTriangle(*geom.NewPointFromVec3(x), *geom.NewPointFromVec3(y), iPoint2, triangle.GetColor()),
+			*geom.NewTriangle(iPoint1, *v1, iPoint2, triangle.GetColor()),
+			*geom.NewTriangle(*v1, *v2, iPoint2, triangle.GetColor()),
 		}, false
 	default:
 		return []geom.Triangle{triangle}, true

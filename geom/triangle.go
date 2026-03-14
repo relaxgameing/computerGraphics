@@ -6,20 +6,20 @@ import (
 )
 
 type Triangle struct {
-	a Point
-	b Point
-	c Point
+	a Vertex
+	b Vertex
+	c Vertex
 
 	color sdl.Color
 }
 
-func NewTriangle(a, b, c Point, color sdl.Color) *Triangle {
+func NewTriangle(a, b, c Vertex, color sdl.Color) *Triangle {
 	triangle := &Triangle{a, b, c, color}
 
 	return triangle
 }
 
-func (t *Triangle) GetVertex(i int) Point {
+func (t *Triangle) GetVertex(i int) Vertex {
 	switch i % 3 {
 	case 0:
 		return t.a
@@ -58,11 +58,11 @@ func (t *Triangle) GetTriangleNormal() homocoord.Vec3 {
 }
 
 // * Assumption: Input Points are already Projected
-func (t *Triangle) FillTriangle(a, b, c Point) []*Point {
+func (t *Triangle) FillTriangle(a, b, c Vertex) []*Point {
 	points := make([]*Point, 0)
 
-	x, y := UpperPoint(a, b)
-	top, z := UpperPoint(x, c)
+	x, y := UpperPoint(a.Point, b.Point)
+	top, z := UpperPoint(x, c.Point)
 	mid, bottom := UpperPoint(y, z)
 
 	longSideXPoints := InterpolateAlongLine(bottom.Y, bottom.X, top.Y, top.X)

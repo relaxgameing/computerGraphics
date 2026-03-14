@@ -79,17 +79,17 @@ func drawTriangle(curScene *scene.RasterScene, renderer *sdl.Renderer, tri geom.
 	pa, pb, pc := transformAndProjectTriangle(tri, transformationMtx, projectionMtx)
 
 	projectedTri := geom.NewTriangle(
-		*geom.NewPoint(pa.X/pa.Z, pa.Y/pa.Z, pa.Z),
-		*geom.NewPoint(pb.X/pb.Z, pb.Y/pb.Z, pb.Z),
-		*geom.NewPoint(pc.X/pc.Z, pc.Y/pc.Z, pc.Z),
+		*geom.NewVertex(*geom.NewPoint(pa.X/pa.Z, pa.Y/pa.Z, pa.Z), geom.VertexWithUV(tri.GetVertex(0).UV())),
+		*geom.NewVertex(*geom.NewPoint(pb.X/pb.Z, pb.Y/pb.Z, pb.Z), geom.VertexWithUV(tri.GetVertex(0).UV())),
+		*geom.NewVertex(*geom.NewPoint(pc.X/pc.Z, pc.Y/pc.Z, pc.Z), geom.VertexWithUV(tri.GetVertex(0).UV())),
 		tri.GetColor(),
 	)
 
 	//? back face culling
 	if !isFacingTowardsCamera(
-		projectedTri.GetVertex(0),
-		projectedTri.GetVertex(1),
-		projectedTri.GetVertex(2)) {
+		projectedTri.GetVertex(0).Point,
+		projectedTri.GetVertex(1).Point,
+		projectedTri.GetVertex(2).Point) {
 		return
 	}
 
@@ -134,9 +134,9 @@ func isFacingTowardsCamera(a, b, c geom.Point) bool {
 
 func transformAndProjectTriangle(triangle geom.Triangle, transformationMtx homo.Mat4, projectionMtx homo.Mat3x4) (pa, pb, pc homo.Vec3) {
 
-	pa = transformAndProjectPoint(triangle.GetVertex(0), transformationMtx, projectionMtx)
-	pb = transformAndProjectPoint(triangle.GetVertex(1), transformationMtx, projectionMtx)
-	pc = transformAndProjectPoint(triangle.GetVertex(2), transformationMtx, projectionMtx)
+	pa = transformAndProjectPoint(triangle.GetVertex(0).Point, transformationMtx, projectionMtx)
+	pb = transformAndProjectPoint(triangle.GetVertex(1).Point, transformationMtx, projectionMtx)
+	pc = transformAndProjectPoint(triangle.GetVertex(2).Point, transformationMtx, projectionMtx)
 
 	return pa, pb, pc
 }

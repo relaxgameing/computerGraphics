@@ -1,6 +1,7 @@
-# Cube.obj - 8 vertices, 12 colored triangles
-# Generated from scene description
+# Cube.obj - 8 vertices, 12 triangles with UV coordinates
+# Generated for texture mapping
 name cube
+
 # Vertices (v x y z)
 v  1.000000  1.000000  1.000000
 v -1.000000  1.000000  1.000000
@@ -11,27 +12,33 @@ v -1.000000  1.000000 -1.000000
 v -1.000000 -1.000000 -1.000000
 v  1.000000 -1.000000 -1.000000
 
-# Materials (simple per-face colors via usemtl)
+# Texture coordinates (vt u v)
+vt 0.0 1.0    # bottom-left
+vt 0.0 0.0    # top-left  
+vt 1.0 1.0    # bottom-right
+vt 0.0 1.0    # top-right
+
+# Materials
 usemtl red
-f 1 2 3
-f 1 3 4
+f 1/1/ 2/2/ 3/4/
+f 1/1/ 3/4/ 4/3/
 
 usemtl green
-f 5 1 4
-f 5 4 8
+f 5/1/ 1/2/ 4/3/
+f 5/1/ 4/3/ 8/4/
 
 usemtl blue
-f 6 5 7
-f 7 5 8
+f 6/1/ 5/2/ 7/4/
+f 7/3/ 5/2/ 8/4/
 
 usemtl yellow
-f 2 6 7
-f 2 7 3
+f 2/1/ 6/2/ 7/4/
+f 2/1/ 7/4/ 3/3/
 
 usemtl purple
-f 5 2 1
-f 5 6 2
+f 5/1/ 2/2/ 1/4/
+f 5/1/ 6/2/ 2/4/
 
 usemtl cyan
-f 3 7 8
-f 3 8 4
+f 3/1/ 7/3/ 8/4/
+f 3/1/ 8/4/ 4/3/
