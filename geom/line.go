@@ -76,36 +76,21 @@ func (l *Line) ComputeYForX(x int) float32 {
 // * shape Interface
 func (l *Line) Draw() []*Point {
 	points := make([]*Point, 0)
-	// points = append(points, NewPoint(l.start.X, l.start.Y, l.start.Z))
-	// points = append(points, NewPoint(l.end.X, l.end.Y, l.end.Z))
-	// more vertical
-	if math.Abs(float64(l.start.X-l.end.X)) < math.Abs(float64(l.start.Y-l.end.Y)) {
-		upper, lower := UpperPoint(l.start, l.end)
-		lineXVal := InterpolateAlongLine(lower.Y, lower.X, upper.Y, upper.X)
-		lineZVal := InterpolateAlongLine(lower.Y, lower.Z, upper.Y, upper.Z)
-		intensities := InterpolateAlongLine(float32(lower.Y), lower.Intensity, float32(upper.Y), upper.Intensity)
-		for i, p := range lineXVal {
-			points = append(points, NewPoint(
-				p,
-				lower.Y+float32(i),
-				lineZVal[i],
-				PointWithIntensity(intensities[i]),
-			))
-		}
-		return points
+
+	start, end := l.start, l.end
+	width := Abs(end.Subtract(start.Vec3).Magnitude())
+	for i := 0; i <= int(math.Ceil(float64(width))); i++ {
+		coord := LerpOnLine(start.Vec3, end.Vec3, float32(i)/width)
+		intensity := Lerp(start.Intensity, end.Intensity, float32(i)/width)
+
+		points = append(points, NewPoint(
+			coord.X,
+			coord.Y,
+			coord.Z,
+			PointWithIntensity(intensity),
+		))
 	}
 
-	left, right := LeftPoint(l.start, l.end)
-	lineYVal := InterpolateAlongLine(left.X, left.Y, right.X, right.Y)
-	lineZVal := InterpolateAlongLine(left.X, left.Z, right.X, right.Z)
-	intensities := InterpolateAlongLine(float32(left.X), left.Intensity, float32(right.X), right.Intensity)
-	for i, y := range lineYVal {
-		points = append(points, NewPoint(
-			left.X+float32(i),
-			y,
-			lineZVal[i],
-			PointWithIntensity(intensities[i])))
-	}
 	return points
 }
 
