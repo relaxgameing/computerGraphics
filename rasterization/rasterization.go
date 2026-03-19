@@ -9,6 +9,7 @@ import (
 	"github.com/relaxgameing/computerGraphics/geom"
 	homo "github.com/relaxgameing/computerGraphics/geom/homo_coord"
 	"github.com/relaxgameing/computerGraphics/rasterization/scene"
+	"github.com/relaxgameing/computerGraphics/texture"
 	"github.com/veandco/go-sdl2/sdl"
 )
 
@@ -49,7 +50,7 @@ func Rasterization(e *editor.Editor) {
 			}
 
 			for _, tri := range subTriangles {
-				drawTriangle(curScene, e.Renderer, tri, transformationMtx, projectionMtx)
+				drawTriangle(curScene, e.Renderer, tri, transformationMtx, projectionMtx, model.Textures()[0])
 			}
 
 		}
@@ -75,13 +76,13 @@ func calLightIntensityForTri(curScene *scene.RasterScene, tri *geom.Triangle) {
 	}
 }
 
-func drawTriangle(curScene *scene.RasterScene, renderer *sdl.Renderer, tri geom.Triangle, transformationMtx homo.Mat4, projectionMtx homo.Mat3x4) {
+func drawTriangle(curScene *scene.RasterScene, renderer *sdl.Renderer, tri geom.Triangle, transformationMtx homo.Mat4, projectionMtx homo.Mat3x4, texture texture.Texture) {
 	pa, pb, pc := transformAndProjectTriangle(tri, transformationMtx, projectionMtx)
 
 	projectedTri := geom.NewTriangle(
 		*geom.NewVertex(*geom.NewPoint(pa.X/pa.Z, pa.Y/pa.Z, pa.Z), geom.VertexWithUV(tri.GetVertex(0).UV())),
-		*geom.NewVertex(*geom.NewPoint(pb.X/pb.Z, pb.Y/pb.Z, pb.Z), geom.VertexWithUV(tri.GetVertex(0).UV())),
-		*geom.NewVertex(*geom.NewPoint(pc.X/pc.Z, pc.Y/pc.Z, pc.Z), geom.VertexWithUV(tri.GetVertex(0).UV())),
+		*geom.NewVertex(*geom.NewPoint(pb.X/pb.Z, pb.Y/pb.Z, pb.Z), geom.VertexWithUV(tri.GetVertex(1).UV())),
+		*geom.NewVertex(*geom.NewPoint(pc.X/pc.Z, pc.Y/pc.Z, pc.Z), geom.VertexWithUV(tri.GetVertex(2).UV())),
 		tri.GetColor(),
 	)
 
@@ -98,24 +99,26 @@ func drawTriangle(curScene *scene.RasterScene, renderer *sdl.Renderer, tri geom.
 	b := projectedTri.GetVertex(1)
 	c := projectedTri.GetVertex(2)
 
-	points := make([]*geom.Point, 0)
+	points := make([]*geom.Vertex, 0)
 	// * this is for triangle outline , therefore removing it
-	// ab := *geom.NewLine(a, b)
-	// bc := *geom.NewLine(b, c)
-	// ca := *geom.NewLine(c, a)
-	// points = append(points, ab.Draw()...)
-	// points = append(points, bc.Draw()...)
-	// points = append(points, ca.Draw()...)
+	ab := *geom.NewLine(a, b)
+	bc := *geom.NewLine(b, c)
+	ca := *geom.NewLine(c, a)
+	points = append(points, ab.Draw()...)
+	points = append(points, bc.Draw()...)
+	points = append(points, ca.Draw()...)
 
 	//? all the points are still in world coord
 	points = append(points, tri.FillTriangle(
-		a, b, c,
+		a, b, c, texture,
 	)...)
 
 	for _, pp := range points {
 		if curScene.DepthBufferAt(int(pp.X), int(pp.Y)) < (1 / pp.Z) {
-			colorWithIntensity := common.ChangeColorIntensity(tri.GetColor(), pp.Intensity)
-			setRendererDrawColor(renderer, colorWithIntensity)
+			inverseZ := 1 / pp.Z
+			curColor := texture.ColorAt((pp.UV().X / inverseZ), (pp.UV().Y / inverseZ))
+			// colorWithIntensity := common.ChangeColorIntensity(curColor, pp.Intensity)
+			setRendererDrawColor(renderer, curColor)
 			drawPoint(renderer, curScene, pp.Vec3)
 			curScene.SetDepthBufferAt(int(pp.X), int(pp.Y), 1/pp.Z)
 		}

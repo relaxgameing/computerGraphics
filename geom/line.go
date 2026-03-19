@@ -11,8 +11,8 @@ type LineOptions func(l *Line)
 
 type Line struct {
 	//* NOTE: start and end are just name there is no ordering
-	start Point
-	end   Point
+	start Vertex
+	end   Vertex
 
 	intercept float32
 	slope     float32
@@ -20,14 +20,14 @@ type Line struct {
 	color sdl.Color
 }
 
-func NewLine(p1, p2 Point, options ...LineOptions) *Line {
-	slope := CalculateSlope(p1, p2)
+func NewLine(p1, p2 Vertex, options ...LineOptions) *Line {
+	// slope := CalculateSlope(p1, p2)
 	line := &Line{
-		start:     p1,
-		end:       p2,
-		slope:     slope,
-		intercept: CalculateIntercept(p1, slope),
-		color:     common.ColorWhite,
+		start: p1,
+		end:   p2,
+		// slope:     slope,
+		// intercept: CalculateIntercept(p1, slope),
+		color: common.ColorWhite,
 	}
 	for _, op := range options {
 		op(line)
@@ -62,7 +62,7 @@ func (l *Line) GetIntercept() float32 {
 }
 
 func (l *Line) GetPoints() []Point {
-	return []Point{l.start, l.end}
+	return []Point{l.start.Point, l.end.Point}
 }
 
 func (l *Line) ComputeXForY(y int) float32 {
@@ -74,20 +74,23 @@ func (l *Line) ComputeYForX(x int) float32 {
 }
 
 // * shape Interface
-func (l *Line) Draw() []*Point {
-	points := make([]*Point, 0)
+func (l *Line) Draw() []*Vertex {
+	points := make([]*Vertex, 0)
 
 	start, end := l.start, l.end
 	width := Abs(end.Subtract(start.Vec3).Magnitude())
 	for i := 0; i <= int(math.Ceil(float64(width))); i++ {
 		coord := LerpOnLine(start.Vec3, end.Vec3, float32(i)/width)
 		intensity := Lerp(start.Intensity, end.Intensity, float32(i)/width)
+		uv := LerpOnVec2(start.uv, end.uv, float32(i)/width)
 
-		points = append(points, NewPoint(
+		points = append(points, NewVertex(*NewPoint(
 			coord.X,
 			coord.Y,
 			coord.Z,
 			PointWithIntensity(intensity),
+		),
+			VertexWithUV(uv),
 		))
 	}
 

@@ -3,7 +3,9 @@ package parser
 import (
 	"bufio"
 	"errors"
+	"fmt"
 	"io"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -12,6 +14,7 @@ import (
 	"github.com/relaxgameing/computerGraphics/editor/scene"
 	"github.com/relaxgameing/computerGraphics/geom"
 	homocoord "github.com/relaxgameing/computerGraphics/geom/homo_coord"
+	"github.com/relaxgameing/computerGraphics/texture"
 	"github.com/veandco/go-sdl2/sdl"
 )
 
@@ -39,6 +42,7 @@ func (obj *ObjParser) ReadModel() *scene.Model {
 	triangles := make([]geom.Triangle, 0)
 	uv := make([]homocoord.Vec2, 0)
 	normal := make([]homocoord.Vec3, 0)
+	textures := make([]texture.Texture, 0)
 
 	reader := bufio.NewReader(obj.reader)
 	for {
@@ -55,6 +59,8 @@ func (obj *ObjParser) ReadModel() *scene.Model {
 
 		switch {
 		case strings.HasPrefix(cmd, "usemtl"):
+			textures = append(textures, loadTexture(strings.Fields(cmd)[1]))
+		case strings.HasPrefix(cmd, "useColor"):
 			obj.curColor = common.StringToSdlColor(strings.Fields(cmd)[1])
 		case strings.HasPrefix(cmd, "name"):
 			name = strings.Fields(cmd)[1]
@@ -74,7 +80,11 @@ func (obj *ObjParser) ReadModel() *scene.Model {
 
 	}
 
-	return scene.NewModel(name, triangles)
+	return scene.NewModel(name, triangles, textures)
+}
+
+func loadTexture(textureName string) texture.Texture {
+	return *texture.NewTexture(fmt.Sprintf("scene/texture/%s.jpeg", textureName))
 }
 
 func (obj *ObjParser) parseUV(cmd string) homocoord.Vec2 {
@@ -115,6 +125,9 @@ func (obj *ObjParser) parseFace(vertices []homocoord.Vec3, uv []homocoord.Vec2,
 	xvt, _ := strconv.Atoi(x[1])
 	yvt, _ := strconv.Atoi(y[1])
 	zvt, _ := strconv.Atoi(z[1])
+	xvt--
+	yvt--
+	zvt--
 
 	xn, _ := strconv.Atoi(x[2])
 	yn, _ := strconv.Atoi(y[2])
@@ -132,6 +145,7 @@ func (obj *ObjParser) parseFace(vertices []homocoord.Vec3, uv []homocoord.Vec2,
 		options = append(options, geom.VertexWithUV(uv[xvt]))
 	}
 	v1 := *geom.NewVertex(*geom.NewPoint(vertices[xv-1].X, vertices[xv-1].Y, vertices[xv-1].Z), options...)
+	options = slices.Delete(options, 0, len(options))
 
 	if 0 <= yn && yn < len(normal) {
 		options = append(options, geom.VertexWithNormal(normal[yn]))
@@ -140,6 +154,7 @@ func (obj *ObjParser) parseFace(vertices []homocoord.Vec3, uv []homocoord.Vec2,
 		options = append(options, geom.VertexWithUV(uv[yvt]))
 	}
 	v2 := *geom.NewVertex(*geom.NewPoint(vertices[yv-1].X, vertices[yv-1].Y, vertices[yv-1].Z), options...)
+	options = slices.Delete(options, 0, len(options))
 
 	if 0 <= zn && zn < len(normal) {
 		options = append(options, geom.VertexWithNormal(normal[zn]))

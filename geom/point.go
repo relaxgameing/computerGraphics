@@ -3,12 +3,15 @@ package geom
 import (
 	"math"
 
+	"github.com/relaxgameing/computerGraphics/common"
 	homocoord "github.com/relaxgameing/computerGraphics/geom/homo_coord"
+	"github.com/veandco/go-sdl2/sdl"
 )
 
 type Point struct {
 	homocoord.Vec3
 	Intensity float32
+	Color     sdl.Color
 }
 
 type PointOption func(*Point)
@@ -21,6 +24,7 @@ func NewPoint(x, y, z float32, options ...PointOption) *Point {
 			Z: z,
 		},
 		1,
+		common.ColorWhite,
 	}
 
 	for _, op := range options {
@@ -38,6 +42,7 @@ func NewPointFromVec3(v homocoord.Vec3, options ...PointOption) *Point {
 			Z: v.Z,
 		},
 		1,
+		common.ColorWhite,
 	}
 
 	for _, op := range options {
@@ -50,6 +55,11 @@ func NewPointFromVec3(v homocoord.Vec3, options ...PointOption) *Point {
 func PointWithIntensity(intensity float32) PointOption {
 	return func(p *Point) {
 		p.Intensity = intensity
+	}
+}
+func PointWithColor(color sdl.Color) PointOption {
+	return func(p *Point) {
+		p.Color = color
 	}
 }
 

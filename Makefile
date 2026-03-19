@@ -14,8 +14,11 @@ rs:
 	$(GO) run . rs
 
 # Build for release
+build-rasteriser:
+	$(GO) build -o computerGraphics . && ./computerGraphics rs
+
 build-ray:
-	$(GO) build -o raytracer . && ./raytracer rs
+	$(GO) build -o computerGraphics . && ./computerGraphics ray
 
 clean:
 	$(GO) clean

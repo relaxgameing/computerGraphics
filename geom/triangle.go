@@ -2,6 +2,7 @@ package geom
 
 import (
 	homocoord "github.com/relaxgameing/computerGraphics/geom/homo_coord"
+	"github.com/relaxgameing/computerGraphics/texture"
 	"github.com/veandco/go-sdl2/sdl"
 )
 
@@ -10,11 +11,18 @@ type Triangle struct {
 	b Vertex
 	c Vertex
 
-	color sdl.Color
+	color   sdl.Color
+	texture *texture.Texture
 }
 
-func NewTriangle(a, b, c Vertex, color sdl.Color) *Triangle {
-	triangle := &Triangle{a, b, c, color}
+type TriangleOptions func(*Triangle) TriangleOptions
+
+func NewTriangle(a, b, c Vertex, color sdl.Color, opt ...TriangleOptions) *Triangle {
+	triangle := &Triangle{a, b, c, color, nil}
+
+	for _, op := range opt {
+		op(triangle)
+	}
 
 	return triangle
 }
@@ -58,34 +66,57 @@ func (t *Triangle) GetTriangleNormal() homocoord.Vec3 {
 }
 
 // * Assumption: Input Points are already Projected
-func (t *Triangle) FillTriangle(a, b, c Vertex) []*Point {
-	points := make([]*Point, 0)
+func (t *Triangle) FillTriangle(a, b, c Vertex, texture texture.Texture) []*Vertex {
+	points := make([]*Vertex, 0)
 
-	x, y := UpperPoint(a.Point, b.Point)
-	top, z := UpperPoint(x, c.Point)
-	mid, bottom := UpperPoint(y, z)
+	x, y := UpperVertex(a, b)
+	top, z := UpperVertex(x, c)
+	mid, bottom := UpperVertex(y, z)
 
 	longSideXPoints := InterpolateAlongLine(bottom.Y, bottom.X, top.Y, top.X)
 	longSideIntensity := InterpolateAlongLine(bottom.Y, bottom.Intensity, top.Y, top.Intensity)
 	longSideZPoints := InterpolateAlongLine(bottom.Y, bottom.Z, top.Y, top.Z)
+	longSideUPoints := InterpolateAlongLine(bottom.Y, bottom.uv.X/bottom.Z, top.Y, top.uv.X/top.Z)
+	longSideVPoints := InterpolateAlongLine(bottom.Y, bottom.uv.Y/bottom.Z, top.Y, top.uv.Y/top.Z)
 
 	topMidXPoints := InterpolateAlongLine(mid.Y, mid.X, top.Y, top.X)
 	topMidIntensity := InterpolateAlongLine(mid.Y, mid.Intensity, top.Y, top.Intensity)
+	topMidUPoints := InterpolateAlongLine(mid.Y, mid.uv.X/mid.Z, top.Y, top.uv.X/top.Z)
+	topMidVPoints := InterpolateAlongLine(mid.Y, mid.uv.Y/mid.Z, top.Y, top.uv.Y/top.Z)
 	topMidZPoints := InterpolateAlongLine(mid.Y, mid.Z, top.Y, top.Z)
 
 	midBottomXPoints := InterpolateAlongLine(bottom.Y, bottom.X, mid.Y, mid.X)
 	midBottomIntensity := InterpolateAlongLine(bottom.Y, bottom.Intensity, mid.Y, mid.Intensity)
+	midBottomUPoints := InterpolateAlongLine(bottom.Y, bottom.uv.X/bottom.Z, mid.Y, mid.uv.X/mid.Z)
+	midBottomVPoints := InterpolateAlongLine(bottom.Y, bottom.uv.Y/bottom.Z, mid.Y, mid.uv.Y/mid.Z)
 	midBottomZPoints := InterpolateAlongLine(bottom.Y, bottom.Z, mid.Y, mid.Z)
 
 	otherSideXPoints := append(midBottomXPoints, topMidXPoints...)
 	otherSideZPoints := append(midBottomZPoints, topMidZPoints...)
 	otherSideIntensity := append(midBottomIntensity, topMidIntensity...)
+	otherSideUPoints := append(midBottomUPoints, topMidUPoints...)
+	otherSideVPoints := append(midBottomVPoints, topMidVPoints...)
 
 	idx := 0
 	for i := bottom.Y; i <= top.Y; i++ {
+		p1 := *NewVertex(*NewPoint(longSideXPoints[idx], i, longSideZPoints[idx], PointWithIntensity(longSideIntensity[idx])),
+			VertexWithUV(homocoord.Vec2{
+				X: longSideUPoints[idx],
+				Y: longSideVPoints[idx],
+			}))
+
+		p2 := *NewVertex(
+			*NewPoint(otherSideXPoints[idx], i, otherSideZPoints[idx],
+				PointWithIntensity(otherSideIntensity[idx]),
+			),
+			VertexWithUV(
+				homocoord.Vec2{
+					X: otherSideUPoints[idx], Y: otherSideVPoints[idx],
+				}),
+		)
+
 		points = append(points, NewLine(
-			*NewPoint(longSideXPoints[idx], i, longSideZPoints[idx], PointWithIntensity(longSideIntensity[idx])),
-			*NewPoint(otherSideXPoints[idx], i, otherSideZPoints[idx], PointWithIntensity(otherSideIntensity[idx])),
+			p1, p2,
 		).Draw()...)
 		idx++
 	}

@@ -34,11 +34,18 @@ func NewTexture(path string) *Texture {
 }
 
 func (t *Texture) ColorAt(u, v float32) sdl.Color {
-	r, g, b, a := t.image.At(int(u*float32(t.image.Bounds().Dx())), int(v*float32(t.image.Bounds().Dy()))).RGBA()
+	r, g, b, a := t.image.At(int(u*float32(t.image.Bounds().Dx()-1)), int(v*float32(t.image.Bounds().Dy()-1))).RGBA()
 	return sdl.Color{
-		R: uint8(r),
-		G: uint8(g),
-		B: uint8(b),
-		A: uint8(a),
+		R: uint8(r >> 8),
+		G: uint8(g >> 8),
+		B: uint8(b >> 8),
+		A: uint8(a >> 8),
 	}
+	// // * For debugging uv value
+	// return sdl.Color{
+	// 	R: uint8(u * 255),
+	// 	G: uint8(v * 255),
+	// 	B: 0,
+	// 	A: 255,
+	// }
 }

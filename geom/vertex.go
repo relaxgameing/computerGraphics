@@ -40,3 +40,10 @@ func (v Vertex) UV() homocoord.Vec2 {
 func (v Vertex) Normal() homocoord.Vec3 {
 	return v.normal
 }
+
+func UpperVertex(p1, p2 Vertex) (upper, lower Vertex) {
+	if p1.Y >= p2.Y {
+		return p1, p2
+	}
+	return p2, p1
+}

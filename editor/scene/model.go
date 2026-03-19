@@ -3,26 +3,27 @@ package scene
 import (
 	"github.com/relaxgameing/computerGraphics/geom"
 	homocoord "github.com/relaxgameing/computerGraphics/geom/homo_coord"
+	"github.com/relaxgameing/computerGraphics/texture"
 )
 
 type Model struct {
-	name string
-	// vertices  []homocoord.Vec3
-	// uv        []homocoord.Vec2
-	// normal    []homocoord.Vec3
+	name      string
 	triangles []geom.Triangle
+	textures  []texture.Texture
 }
 
-func NewModel(name string, t []geom.Triangle) *Model {
+func NewModel(name string, t []geom.Triangle, textures []texture.Texture) *Model {
 	return &Model{
 		name:      name,
 		triangles: t,
+		textures:  textures,
 	}
 }
 
 func (m Model) Name() string                   { return m.name }
 func (m Model) TriangleCount() int             { return len(m.triangles) }
 func (m Model) TriangleAt(i int) geom.Triangle { return m.triangles[i] }
+func (m Model) Textures() []texture.Texture    { return m.textures }
 
 func EmptyModel() *Model {
 	return &Model{}
