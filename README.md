@@ -15,6 +15,8 @@ this repo is my implementation of the book [Computer Graphics from Scratch by Ga
    * Rendering scenes from `.json` files
    * View-Frustum Culling [partial implementation]
    * BackFace Culling with Depth Buffer
+   * Ligthing 
+   * Textures
 
 # RayTracing
 <img width="912" height="744" alt="Screenshot 2026-03-12 at 6 41 36 PM" src="https://github.com/user-attachments/assets/fa625dde-d825-4c02-8606-e18977abeff8" />
@@ -25,6 +27,10 @@ this is the output of my implementation of the raytracer with depth = 4
 https://github.com/user-attachments/assets/07782af3-a450-4ceb-a9da-d3267bcfd55a
 
 this is the basic rasterizer without lighting 
+
+| <img width="912" height="744" alt="Screenshot 2026-03-20 at 4 04 13 PM" src="https://github.com/user-attachments/assets/89a66635-8448-410e-b1e8-154f71278e6f" /> | <img width="912" height="744" alt="Screenshot 2026-03-20 at 3 55 05 PM" src="https://github.com/user-attachments/assets/53d5aec0-9226-4a3b-8458-0af51d5640c9" /> |
+|----------------|----------------|
+| Ligthing | Texture |
 
 # Usage
 To run `Rasterizer`
