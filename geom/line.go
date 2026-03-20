@@ -4,6 +4,7 @@ import (
 	"math"
 
 	"github.com/relaxgameing/computerGraphics/common"
+	homocoord "github.com/relaxgameing/computerGraphics/geom/homo_coord"
 	"github.com/veandco/go-sdl2/sdl"
 )
 
@@ -79,18 +80,39 @@ func (l *Line) Draw() []*Vertex {
 
 	start, end := l.start, l.end
 	width := Abs(end.Subtract(start.Vec3).Magnitude())
-	for i := 0; i <= int(math.Ceil(float64(width))); i++ {
-		coord := LerpOnLine(start.Vec3, end.Vec3, float32(i)/width)
-		intensity := Lerp(start.Intensity, end.Intensity, float32(i)/width)
-		uv := LerpOnVec2(start.uv, end.uv, float32(i)/width)
 
-		points = append(points, NewVertex(*NewPoint(
-			coord.X,
-			coord.Y,
-			coord.Z,
-			PointWithIntensity(intensity),
-		),
-			VertexWithUV(uv),
+	invZ1 := 1.0 / start.Z
+	invZ2 := 1.0 / end.Z
+
+	uOverZ1 := start.uv.X * invZ1
+	uOverZ2 := end.uv.X * invZ2
+
+	vOverZ1 := start.uv.Y * invZ1
+	vOverZ2 := end.uv.Y * invZ2
+
+	for i := 0; i <= int(math.Ceil(float64(width))); i++ {
+		t := float32(i) / width
+
+		// interpolate inverse Z
+		invZ := Lerp(invZ1, invZ2, t)
+		Z := 1.0 / invZ
+
+		// perspective correct UV
+		uOverZ := Lerp(uOverZ1, uOverZ2, t)
+		vOverZ := Lerp(vOverZ1, vOverZ2, t)
+
+		U := uOverZ * Z
+		V := vOverZ * Z
+
+		// screen space position
+		x := Lerp(start.X, end.X, t)
+		y := Lerp(start.Y, end.Y, t)
+
+		intensity := Lerp(start.Intensity, end.Intensity, t)
+
+		points = append(points, NewVertex(
+			*NewPoint(x, y, Z, PointWithIntensity(intensity)),
+			VertexWithUV(homocoord.Vec2{X: U, Y: V}),
 		))
 	}
 

@@ -41,11 +41,11 @@ func (t *Texture) ColorAt(u, v float32) sdl.Color {
 		B: uint8(b >> 8),
 		A: uint8(a >> 8),
 	}
-	// // * For debugging uv value
-	// return sdl.Color{
-	// 	R: uint8(u * 255),
-	// 	G: uint8(v * 255),
-	// 	B: 0,
-	// 	A: 255,
-	// }
+	// * For debugging uv value
+	return sdl.Color{
+		R: uint8(u * 255),
+		G: uint8(v * 255),
+		B: 0,
+		A: 255,
+	}
 }

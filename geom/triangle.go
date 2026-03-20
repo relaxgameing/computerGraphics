@@ -75,7 +75,7 @@ func (t *Triangle) FillTriangle(a, b, c Vertex, texture texture.Texture) []*Vert
 
 	longSideXPoints := InterpolateAlongLine(bottom.Y, bottom.X, top.Y, top.X)
 	longSideIntensity := InterpolateAlongLine(bottom.Y, bottom.Intensity, top.Y, top.Intensity)
-	longSideZPoints := InterpolateAlongLine(bottom.Y, bottom.Z, top.Y, top.Z)
+	longSideZPoints := InterpolateAlongLine(bottom.Y, 1/bottom.Z, top.Y, 1/top.Z)
 	longSideUPoints := InterpolateAlongLine(bottom.Y, bottom.uv.X/bottom.Z, top.Y, top.uv.X/top.Z)
 	longSideVPoints := InterpolateAlongLine(bottom.Y, bottom.uv.Y/bottom.Z, top.Y, top.uv.Y/top.Z)
 
@@ -83,13 +83,13 @@ func (t *Triangle) FillTriangle(a, b, c Vertex, texture texture.Texture) []*Vert
 	topMidIntensity := InterpolateAlongLine(mid.Y, mid.Intensity, top.Y, top.Intensity)
 	topMidUPoints := InterpolateAlongLine(mid.Y, mid.uv.X/mid.Z, top.Y, top.uv.X/top.Z)
 	topMidVPoints := InterpolateAlongLine(mid.Y, mid.uv.Y/mid.Z, top.Y, top.uv.Y/top.Z)
-	topMidZPoints := InterpolateAlongLine(mid.Y, mid.Z, top.Y, top.Z)
+	topMidZPoints := InterpolateAlongLine(mid.Y, 1/mid.Z, top.Y, 1/top.Z)
 
 	midBottomXPoints := InterpolateAlongLine(bottom.Y, bottom.X, mid.Y, mid.X)
 	midBottomIntensity := InterpolateAlongLine(bottom.Y, bottom.Intensity, mid.Y, mid.Intensity)
 	midBottomUPoints := InterpolateAlongLine(bottom.Y, bottom.uv.X/bottom.Z, mid.Y, mid.uv.X/mid.Z)
 	midBottomVPoints := InterpolateAlongLine(bottom.Y, bottom.uv.Y/bottom.Z, mid.Y, mid.uv.Y/mid.Z)
-	midBottomZPoints := InterpolateAlongLine(bottom.Y, bottom.Z, mid.Y, mid.Z)
+	midBottomZPoints := InterpolateAlongLine(bottom.Y, 1/bottom.Z, mid.Y, 1/mid.Z)
 
 	otherSideXPoints := append(midBottomXPoints, topMidXPoints...)
 	otherSideZPoints := append(midBottomZPoints, topMidZPoints...)
@@ -99,19 +99,20 @@ func (t *Triangle) FillTriangle(a, b, c Vertex, texture texture.Texture) []*Vert
 
 	idx := 0
 	for i := bottom.Y; i <= top.Y; i++ {
-		p1 := *NewVertex(*NewPoint(longSideXPoints[idx], i, longSideZPoints[idx], PointWithIntensity(longSideIntensity[idx])),
+		zi := 1 / longSideZPoints[idx]
+		p1 := *NewVertex(*NewPoint(longSideXPoints[idx], i, zi, PointWithIntensity(longSideIntensity[idx])),
 			VertexWithUV(homocoord.Vec2{
-				X: longSideUPoints[idx],
-				Y: longSideVPoints[idx],
+				X: longSideUPoints[idx] * zi,
+				Y: longSideVPoints[idx] * zi,
 			}))
-
+		zi = 1 / otherSideZPoints[idx]
 		p2 := *NewVertex(
-			*NewPoint(otherSideXPoints[idx], i, otherSideZPoints[idx],
+			*NewPoint(otherSideXPoints[idx], i, zi,
 				PointWithIntensity(otherSideIntensity[idx]),
 			),
 			VertexWithUV(
 				homocoord.Vec2{
-					X: otherSideUPoints[idx], Y: otherSideVPoints[idx],
+					X: otherSideUPoints[idx] * zi, Y: otherSideVPoints[idx] * zi,
 				}),
 		)
 

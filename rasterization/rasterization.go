@@ -115,9 +115,9 @@ func drawTriangle(curScene *scene.RasterScene, renderer *sdl.Renderer, tri geom.
 
 	for _, pp := range points {
 		if curScene.DepthBufferAt(int(pp.X), int(pp.Y)) < (1 / pp.Z) {
-			inverseZ := 1 / pp.Z
-			curColor := texture.ColorAt((pp.UV().X / inverseZ), (pp.UV().Y / inverseZ))
+			curColor := texture.ColorAt((pp.UV().X), (pp.UV().Y))
 			// colorWithIntensity := common.ChangeColorIntensity(curColor, pp.Intensity)
+			// curColor = common.ChangeColorIntensity(curColor, float32(colorWithIntensity.B))
 			setRendererDrawColor(renderer, curColor)
 			drawPoint(renderer, curScene, pp.Vec3)
 			curScene.SetDepthBufferAt(int(pp.X), int(pp.Y), 1/pp.Z)
